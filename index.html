@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IISc Events Calendar</title>
+<meta name="description" content="Calendar of events happening on the IISc Bangalore campus.">
+
+<!-- ================================================================
+     STEP 1 OF SETUP: paste your Firebase config below (see SETUP-GUIDE).
+     While firebaseConfig is null the site runs in DEMO MODE:
+     everything works, but changes are saved only in your own browser.
+     ================================================================ -->
+<script>
+window.SITE_SETTINGS = {
+  firebaseConfig: null,
+  // Example of what it looks like after you paste it:
+  // firebaseConfig: {
+  //   apiKey: "AIza...",
+  //   authDomain: "iisc-events.firebaseapp.com",
+  //   projectId: "iisc-events",
+  //   storageBucket: "iisc-events.appspot.com",
+  //   messagingSenderId: "1234567890",
+  //   appId: "1:1234567890:web:abc123"
+  // },
+  maintainer: "",      // e.g. "Nagandla Kaushal, B.Tech 2026"
+  contactEmail: ""     // e.g. "you@iisc.ac.in"
+};
+try{var t=localStorage.getItem('iisc_theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');}catch(e){}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--tx:#14233B;--mu:#4F6079;--bt:#1F4E9C;--pr:#1F4E9C;--onac:#FFFFFF;--gold:#2563C9;--gl:#FFFFFF;--pn:#FFFFFF;--gb:rgba(31,78,156,.14);--sh:0 8px 28px rgba(31,78,156,.09);--ln:rgba(31,78,156,.15);--in:#EEF4FC;--err:#B8312F;--ok:#2F7A4A;color-scheme:light}
+html.dark{--bg:#0B1322;--tx:#EAF0FB;--mu:#A9B8D1;--bt:#9DC1F7;--pr:#2B5FB8;--onac:#0B1322;--gold:#7FB0F7;--gl:#121D33;--pn:#121D33;--gb:rgba(255,255,255,.12);--sh:0 8px 28px rgba(0,0,0,.4);--ln:rgba(255,255,255,.14);--in:#18253F;--err:#FF8A80;--ok:#7BD69A;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Instrument Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;color:var(--tx);background:var(--bg);min-height:100vh;overflow-x:hidden}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.serif{font-family:Newsreader,Georgia,serif;font-weight:600;letter-spacing:-.01em}
+.wrap{position:relative;max-width:1320px;margin:0 auto;padding:28px 32px 0}
+.glass{background:var(--gl);border:1px solid var(--gb);box-shadow:var(--sh);border-radius:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 20px;border-radius:12px;font:600 14px 'Instrument Sans',system-ui,sans-serif;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:background .18s,box-shadow .18s,transform .18s}
+.btn:hover{box-shadow:0 6px 16px rgba(31,78,156,.2)}
+.btn.gold{background:var(--gold);color:var(--onac)}
+.btn.pri{background:var(--pr);color:#fff}
+.btn.ghost{background:var(--in);color:var(--tx);border-color:var(--ln)}
+.btn.danger{background:var(--err);color:#fff}
+.btn.dis{background:transparent;color:var(--mu);border:1px dashed var(--ln);cursor:default}
+.btn.dis:hover{box-shadow:none}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.ibtn{width:44px;height:44px;padding:0}
+.card{transition:box-shadow .2s,transform .2s;background:var(--in);border:1px solid var(--ln);border-radius:14px}
+.card:hover{box-shadow:var(--sh);transform:translateY(-1px)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--tx)}
+.tag.sample{background:var(--tx);color:var(--bg);border-color:transparent}
+.tag.free{border-color:#3E8E5A}
+.tag.regt{border-color:var(--gold)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.muted{color:var(--mu)}
+.nb{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--tx);font:500 14px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:background .18s;text-decoration:none;display:inline-flex;align-items:center}
+.nb:hover{background:var(--in)}
+.nb.on{background:var(--in);color:var(--bt);font-weight:600}
+.fld{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--ln);background:var(--in);color:var(--tx);font:400 16px 'Instrument Sans',system-ui,sans-serif;width:100%}
+textarea.fld{padding:10px 12px;min-height:96px;resize:vertical}
+.lbl{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--in)}
+.seg button{min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--tx);font:500 14px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:background .18s}
+.seg button.on{background:var(--pr);color:#fff;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.dow{text-align:center;font-size:12px;font-weight:600;color:var(--mu);padding:4px 0}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.cell{min-height:120px;text-align:left;padding:10px;border:1px solid var(--ln);background:var(--in);border-radius:14px;cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit;color:var(--tx);transition:box-shadow .18s,background .18s;min-width:0}
+.cell:hover{box-shadow:var(--sh)}
+.cell.oth{opacity:.5}
+.cell.today{border:2px solid var(--gold)}
+.cell.sel{background:var(--gl)}
+.num{font-weight:600;font-size:13px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px}
+.cell.today .num{background:var(--gold);color:var(--onac)}
+.chips{display:flex;flex-direction:column;gap:3px;min-width:0}
+.chip{display:flex;align-items:center;gap:5px;font-size:12px;padding:1px 6px;border-radius:6px;min-width:0}
+.ct{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.more{font-size:12px;color:var(--mu);font-weight:600}
+.wcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.wh{text-align:center;padding:10px 4px;border-radius:14px;border:1px solid var(--ln);background:var(--in);color:var(--tx);font:inherit;cursor:pointer}
+.wh.today{border:2px solid var(--gold)}
+.wev{text-align:left;padding:10px;border-radius:12px;border:1px solid var(--ln);background:var(--in);color:var(--tx);font:inherit;font-size:12.5px;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.wev:hover{box-shadow:var(--sh);transform:translateY(-1px)}
+.tt{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 24px;border-top:1px solid var(--ln);padding:26px 0 12px}
+.tt-day{display:flex;flex-direction:column;align-items:flex-start;align-self:start;border:0;background:none;color:var(--tx);cursor:pointer;padding:0;font:inherit;text-align:left}
+.tt-n{font-size:46px;line-height:1}
+.tt-d{font-size:12px;color:var(--mu)}
+.tt-today{background:var(--gold);color:var(--onac);font-size:11px;font-weight:600;padding:2px 10px;border-radius:999px;margin-top:8px}
+.tt-row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;padding:0 0 22px}
+.anim{animation:fa .35s ease both}
+@keyframes fa{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes slideL{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+.page{animation:fade .3s ease both}
+.scrim{position:fixed;inset:0;background:rgba(10,18,34,.5);z-index:40;border:0;animation:fade .2s}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,calc(100% - 24px));z-index:41;overflow:auto;background:var(--pn);padding:18px;animation:slideL .28s ease both;border-radius:18px 0 0 18px}
+.agm{display:none}.agm.always{display:block}
+.fbt{display:none}.fbody{display:flex}
+.note{padding:14px 20px;border:1px dashed var(--bt);border-radius:14px;font-size:14px}
+.err{color:var(--err);font-weight:600}
+.okm{color:var(--ok);font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:var(--sh);max-width:min(560px,calc(100% - 32px));animation:fade .2s}
+.toast[hidden]{display:none}
+.role{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--in);border:1px solid var(--ln);font-size:13px;font-weight:600}
+.avatar{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.adm-row{padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.small{font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:900px){.chip{padding:0}.ct{display:none}.chips{flex-direction:row;flex-wrap:wrap}.cell{min-height:70px}}
+@media(max-width:760px){.gridv{display:none!important}.agm{display:block}.fbt{display:inline-flex}.fbody.closed{display:none}.panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:84vh;border-radius:18px 18px 0 0;animation:sheet .3s ease both}.upc{display:none}.wrap{padding:10px 12px 0}.hide-sm{display:none}}
+@media(max-width:480px){.tt{grid-template-columns:56px minmax(0,1fr)}.tt-n{font-size:34px}.tt-row{grid-template-columns:1fr;gap:4px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="glass" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 24px">
+  <a class="nb" href="#calendar" style="padding:0 6px" aria-label="IISc Events home"><span class="serif" style="font-size:24px;line-height:1.1;color:var(--bt)">IISc Events</span></a>
+  <nav id="nav" style="display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto" aria-label="Main">
+    <a class="nb" data-p="calendar" href="#calendar">Calendar</a>
+    <a class="nb" data-p="clubs" href="#clubs">Organisers</a>
+    <a class="nb" data-p="about" href="#about">About</a>
+    <a class="nb" data-p="admin" href="#admin">Admin</a>
+  </nav>
+  <div style="display:flex;gap:8px;align-items:center;flex:1 1 260px;max-width:440px">
+    <label style="position:relative;flex:1" for="q"><span style="position:absolute;left:12px;top:12px;pointer-events:none;color:var(--mu)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+      <input id="q" class="fld" style="padding-left:38px" type="search" placeholder="Search title, organiser, venue" aria-label="Search events"></label>
+    <button id="themeBtn" class="btn ghost ibtn" type="button" aria-label="Switch theme"></button>
+  </div>
+</header>
+<div id="banner"></div>
+<main id="main" style="margin-top:32px"><p class="muted">Loading events…</p></main>
+<footer id="foot" class="glass" style="margin:48px 0 28px;padding:28px 32px;display:flex;flex-wrap:wrap;gap:18px 40px;justify-content:space-between"></footer>
+</div>
+<div id="overlay"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module">
+/* ---------- constants & helpers ---------- */
+const CATS=[{id:'Technical',c:'#2F6F8F'},{id:'Cultural',c:'#B0457A'},{id:'Sports',c:'#3E8E5A'},{id:'Talks & Seminars',c:'#6B4FA0'},{id:'Workshops',c:'#D9822B'},{id:'Fests',c:'#B8312F'},{id:'Academic',c:'#5B6B7A'},{id:'Other',c:'#8A7F6E'}];
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOWS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DOWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const FIELDS=['title','cat','org','date','start','end','venue','short','full','posterUrl','posterData','access','link','seats','taken','deadline','contact','email','phone'];
+const SET=window.SITE_SETTINGS||{};
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const par=s=>{const p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2]);};
+const addD=(s,n)=>{const d=par(s);d.setDate(d.getDate()+n);return iso(d);};
+const shortD=s=>{const d=par(s);return d.getDate()+' '+MON[d.getMonth()].slice(0,3);};
+const longD=s=>{const d=par(s);return DOWL[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();};
+const t12=t=>{if(!t)return'';const a=t.split(':').map(Number);return((a[0]%12)||12)+':'+pad(a[1])+' '+(a[0]<12?'AM':'PM');};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isHttp=u=>/^https?:\/\/\S+$/i.test(String(u||''));
+const isImgData=u=>/^data:image\/(jpeg|png|webp|gif);base64,/i.test(String(u||''));
+const LS={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}};
+const $=s=>document.querySelector(s);
+const blank=()=>({id:'',title:'',cat:'Technical',org:'',date:'',start:'',end:'',venue:'',short:'',full:'',posterUrl:'',posterData:'',access:'free',link:'',seats:'',taken:'',deadline:'',contact:'',email:'',phone:''});
+function clean(raw,id){const e=blank();FIELDS.forEach(k=>{if(raw[k]!=null)e[k]=String(raw[k]);});e.id=id||raw.id;e.sample=!!raw.sample;e.createdBy=raw.createdBy||'';e.createdByEmail=raw.createdByEmail||'';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(e.date))e.date=iso(new Date());if(!/^\d{2}:\d{2}$/.test(e.start))e.start='00:00';if(!/^\d{2}:\d{2}$/.test(e.end))e.end=e.start;return e;}
+
+/* ---------- sample events (clearly marked, never presented as real) ---------- */
+function samples(){
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  const mk=(off,day,s,e,cat,org,venue,title,short,acc,seats,taken,dl)=>{
+    const dim=new Date(y,m+off+1,0).getDate(),d=iso(new Date(y,m+off,Math.min(day,dim)));
+    return {id:'s'+off+'-'+day+'-'+s.replace(':',''),title,cat,org,date:d,start:s,end:e,venue,short,
+      full:short+'\n\nSAMPLE event, invented to show how the calendar looks. It is not a real IISc event.',
+      posterUrl:'',posterData:'',access:acc,link:'',seats:seats?String(seats):'',taken:taken?String(taken):'',
+      deadline:dl?addD(d,-dl):'',contact:'Sample contact',email:'',phone:'',sample:true};};
+  const CS='Dept. of Computer Science and Automation',PH='Dept. of Physics',NS='Centre for Neuroscience',AE='Dept. of Aerospace Engineering',ME='Dept. of Materials Engineering',BS='Biological Sciences Division',AO='Academic Office',SC='Sports Council',STC='Student Council',MU='Music Club',DR='Dramatics Club',PC='Photography Club',RC='Robotics Club',CC='Coding Club',LB='Library';
+  return [
+  mk(0,2,'10:00','12:00','Workshops',CC,'Student Activity Centre','Git and GitHub for Researchers','A hands-on introduction to version control for lab and thesis work.','reg',40,31,1),
+  mk(0,3,'17:00','18:30','Talks & Seminars',PH,'Physics Lecture Hall','Colloquium: Quantum Sensing in the Lab','An overview talk on recent quantum sensing experiments.','free'),
+  mk(0,4,'16:00','17:30','Talks & Seminars',NS,'Faculty Hall','Brain and Behaviour Seminar Series','Weekly seminar on how neural circuits shape behaviour.','free'),
+  mk(0,4,'19:00','21:00','Cultural',MU,'Open Air Theatre','Open Mic Evening','Songs, poetry and stand-up from students and staff.','free'),
+  mk(0,5,'09:00','13:00','Technical',RC,'Student Activity Centre','Line-Follower Robot Challenge','Build and race autonomous line-following robots.','reg',24,24,1),
+  mk(0,7,'11:00','12:00','Academic',AO,'Faculty Hall','Thesis Submission Guidelines Briefing','Walkthrough of formatting rules and deadlines.','free'),
+  mk(0,9,'18:00','20:00','Sports',SC,'Gymkhana Grounds','Inter-Department Football League: Round 1','Opening round of the inter-department tournament.','free'),
+  mk(0,10,'14:00','17:00','Workshops',CS,'CSA Seminar Hall','Hands-on: Deep Learning with PyTorch','A practical session on training and debugging neural networks.','reg',60,22,2),
+  mk(0,12,'10:00','20:00','Fests',STC,'Gymkhana Grounds','SAMPLE Fest: Day 1','Food stalls, games, music and club showcases.','free'),
+  mk(0,13,'10:00','20:00','Fests',STC,'Gymkhana Grounds','SAMPLE Fest: Day 2','Second day with competitions and a closing concert.','free'),
+  mk(0,14,'15:00','16:30','Talks & Seminars',AE,'Aerospace Seminar Hall','Hypersonic Flow: Open Problems','A talk surveying open questions in high-speed flows.','free'),
+  mk(0,16,'17:30','19:30','Cultural',DR,'JN Tata Auditorium','One-Act Play Evening','Three short student-directed plays.','reg',120,87,1),
+  mk(0,17,'10:00','16:00','Technical',CC,'CSA Seminar Hall','24-Hour Hackathon Kickoff','Team formation, problem statements and mentor intros.','reg',80,55,2),
+  mk(0,18,'09:30','11:00','Academic',ME,'Materials Seminar Hall','Semester-End Poster Session','Students present semester project posters.','free'),
+  mk(0,19,'18:00','19:00','Sports',SC,'Gymkhana Grounds','Cross-Country Run','A relaxed 5 km run around the campus loop.','reg',0,0,1),
+  mk(0,21,'16:00','18:00','Other',PC,'Main Library Seminar Room','Campus Photo Walk and Mini Exhibit','Walk, shoot and show your favourite frames.','free'),
+  mk(0,22,'11:00','13:00','Workshops',BS,'Biological Sciences Auditorium','Science Communication Writing Workshop','Learn to explain research to a general audience.','reg',30,12,2),
+  mk(0,28,'10:00','12:00','Other',LB,'Main Library Seminar Room','Research Data Management Clinic','Drop-in help with organising and sharing research data.','free'),
+  mk(1,4,'10:00','12:00','Academic',AO,'Faculty Hall','New Semester Orientation','Welcome session covering registration and academic calendar.','free'),
+  mk(1,6,'17:00','18:30','Talks & Seminars',PH,'Physics Lecture Hall','Public Lecture: The Physics of Climate','A public-facing lecture on climate modelling basics.','free'),
+  mk(1,8,'13:00','17:00','Workshops',RC,'Student Activity Centre','Intro to ROS 2 Bootcamp','Set up ROS 2 and control a simulated robot.','reg',35,9,2),
+  mk(1,10,'18:00','21:00','Cultural',MU,'JN Tata Auditorium','Winter Concert: Fusion Evening','An evening blending classical and contemporary styles.','reg',200,140,1),
+  mk(1,12,'15:00','16:30','Talks & Seminars',NS,'Faculty Hall','Journal Club: Neural Circuits of Sleep','Open discussion of a recent paper.','free'),
+  mk(1,15,'09:00','18:00','Sports',SC,'Gymkhana Grounds','Annual Athletics Meet: Day 1','Track and field events across departments.','free'),
+  mk(1,16,'09:00','17:00','Sports',SC,'Gymkhana Grounds','Annual Athletics Meet: Day 2','Finals and prize distribution.','free'),
+  mk(1,18,'10:00','17:00','Technical',CS,'CSA Seminar Hall','Open Source Day','Contribute to open-source projects with mentors on hand.','free'),
+  mk(1,20,'14:00','16:00','Workshops',LB,'Main Library Seminar Room','LaTeX for Thesis Writing','Templates, references and figures for long documents.','reg',50,18,1),
+  mk(1,23,'11:00','13:00','Academic',ME,'Materials Seminar Hall','PhD Colloquium Presentations','Doctoral students present progress to the department.','free'),
+  mk(1,24,'10:00','20:00','Fests',STC,'Gymkhana Grounds','SAMPLE Fest: Day 3','Preview programme with club stalls and performances.','free'),
+  mk(1,27,'17:00','19:00','Cultural',DR,'Open Air Theatre','Stand-up and Storytelling Night','Short sets and stories by campus performers.','free'),
+  mk(1,29,'16:00','17:30','Other',PC,'Main Library Seminar Room','Photography Exhibition Opening','Opening of a student photo exhibition.','free')
+  ].map(e=>clean(e,e.id));
+}
+
+/* ---------- state ---------- */
+const S={page:'calendar',detail:null,prevHash:'#calendar',view:'month',cur:iso(new Date()),panel:null,q:'',cat:'all',org:'all',from:'',to:'',acc:'all',fopen:false,anim:false,
+  mode:SET.firebaseConfig?'firebase':'demo',events:[],loaded:false,loadNote:'',fbError:'',
+  user:null,role:null,adminOrg:'',authReady:false,admins:[],
+  form:blank(),editId:null,confirmDel:null,confirmSamples:false,formErr:'',savedMsg:'',savedDate:'',busy:false,admErr:''};
+
+/* ---------- storage backends ---------- */
+let api;
+function demoBackend(){
+  const KEY='iisc_events_demo_v1',AKEY='iisc_admins_demo_v1';
+  let list=null;try{list=JSON.parse(LS.get(KEY)||'null');}catch(e){}
+  if(!Array.isArray(list)){list=samples();LS.set(KEY,JSON.stringify(list));}
+  let admins=[];try{admins=JSON.parse(LS.get(AKEY)||'[]')||[];}catch(e){}
+  const saveL=()=>{if(!LS.set(KEY,JSON.stringify(list)))toast('Browser storage is full or blocked: this change lasts only until you reload.');};
+  const saveA=()=>LS.set(AKEY,JSON.stringify(admins));
+  return {
+    start(){S.events=list.map(e=>clean(e,e.id));S.loaded=true;S.authReady=true;render();},
+    signIn(){S.user={uid:'demo',email:'demo-admin@this-browser',name:'Demo admin',photo:''};S.role='super';S.admins=admins.slice();render();},
+    signOut(){S.user=null;S.role=null;render();},
+    async save(rec,isNew){const r=Object.assign({},rec);if(isNew){r.id='u'+Date.now();r.createdBy='demo';r.createdByEmail='demo-admin@this-browser';list.push(r);}else{list=list.map(e=>e.id===r.id?r:e);}saveL();S.events=list.map(e=>clean(e,e.id));return r.id;},
+    async remove(id){list=list.filter(e=>e.id!==id);saveL();S.events=list.map(e=>clean(e,e.id));},
+    async removeSamples(){list=list.filter(e=>!e.sample);saveL();S.events=list.map(e=>clean(e,e.id));},
+    async addAdmin(a){admins=admins.filter(x=>x.email!==a.email).concat([a]);saveA();S.admins=admins.slice();},
+    async removeAdmin(email){admins=admins.filter(x=>x.email!==email);saveA();S.admins=admins.slice();}
+  };
+}
+
+async function firebaseBackend(){
+  const B='https://www.gstatic.com/firebasejs/10.12.2/';
+  const [A,AU,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const app=A.initializeApp(SET.firebaseConfig),auth=AU.getAuth(app),db=F.getFirestore(app);
+  let unAdmins=null;
+  const lower=s=>String(s||'').toLowerCase();
+  return {
+    start(){
+      const t=setTimeout(()=>{if(!S.loaded){S.loadNote='Still trying to reach the events database. Check your internet connection.';render();}},10000);
+      F.onSnapshot(F.collection(db,'events'),snap=>{
+        if(snap.metadata.fromCache&&snap.empty&&!S.loaded)return;
+        clearTimeout(t);S.loadNote='';S.loaded=true;
+        S.events=snap.docs.map(d=>clean(d.data(),d.id));render();
+      },err=>{clearTimeout(t);S.loaded=true;S.fbError='Could not load events: '+err.message;render();});
+      AU.onAuthStateChanged(auth,async u=>{
+        if(unAdmins){unAdmins();unAdmins=null;}
+        S.user=u?{uid:u.uid,email:lower(u.email),name:u.displayName||u.email,photo:u.photoURL||''}:null;
+        S.role=null;S.adminOrg='';S.admins=[];
+        if(u){try{const d=await F.getDoc(F.doc(db,'admins',lower(u.email)));
+          if(d.exists()){const a=d.data();S.role=a.role==='super'?'super':'club';S.adminOrg=a.org||'';if(S.adminOrg&&!S.form.org&&!S.editId)S.form.org=S.adminOrg;}
+        }catch(e){S.admErr='Could not check admin access: '+e.message;}
+          if(S.role==='super')unAdmins=F.onSnapshot(F.collection(db,'admins'),sn=>{S.admins=sn.docs.map(d=>Object.assign({email:d.id},d.data()));render();},()=>{});}
+        S.authReady=true;render();
+      });
+    },
+    async signIn(){await AU.signInWithPopup(auth,new AU.GoogleAuthProvider());},
+    async signOut(){await AU.signOut(auth);},
+    async save(rec,isNew){
+      const data={};FIELDS.forEach(k=>data[k]=rec[k]||'');data.sample=false;
+      if(isNew){const ref=F.doc(F.collection(db,'events'));
+        Object.assign(data,{createdBy:S.user.uid,createdByEmail:S.user.email,createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()});
+        await F.setDoc(ref,data);return ref.id;}
+      const old=S.events.find(e=>e.id===rec.id)||{};
+      Object.assign(data,{createdBy:old.createdBy,createdByEmail:old.createdByEmail||'',updatedAt:F.serverTimestamp(),updatedByEmail:S.user.email});
+      await F.updateDoc(F.doc(db,'events',rec.id),data);return rec.id;},
+    async remove(id){await F.deleteDoc(F.doc(db,'events',id));},
+    async addAdmin(a){await F.setDoc(F.doc(db,'admins',lower(a.email)),{role:a.role,org:a.org||'',name:a.name||'',addedBy:S.user.email,addedAt:F.serverTimestamp()});},
+    async removeAdmin(email){await F.deleteDoc(F.doc(db,'admins',lower(email)));}
+  };
+}
+
+/* ---------- derived data ---------- */
+const realEvents=()=>S.events.length?S.events:(S.mode==='firebase'&&S.loaded?samples():S.events);
+const showingFirebaseSamples=()=>S.mode==='firebase'&&S.loaded&&S.events.length===0;
+function canEdit(e){if(!S.role||e.sample&&S.mode==='firebase')return false;return S.role==='super'||(S.user&&e.createdBy===S.user.uid);}
+
+function vm(e,T){
+  const cat=CATS.find(x=>x.id===e.cat)||CATS[7];
+  const isReg=e.access==='reg',seats=Math.max(0,parseInt(e.seats)||0),taken=Math.max(0,parseInt(e.taken)||0);
+  const left=seats?Math.max(0,seats-taken):null;
+  const past=e.date<T,dlPassed=!!e.deadline&&e.deadline<T,full=seats>0&&left===0;
+  const hasLink=isHttp(e.link)||(!!e.email&&!e.sample);
+  const canReg=isReg&&!past&&!dlPassed&&!full;
+  const closed=isReg&&!canReg?(past?'Event ended':(full?'Event full':'Registration closed')):'';
+  const parts=[];
+  if(isReg){if(seats)parts.push(full?'No seats left':left+' of '+seats+' seats left');
+    if(e.deadline)parts.push((dlPassed?'Deadline passed ':'Register by ')+shortD(e.deadline));
+    if(!parts.length)parts.push('Registration required');}
+  const poster=isImgData(e.posterData)?e.posterData:(isHttp(e.posterUrl)?e.posterUrl:'');
+  const enc=encodeURIComponent,d8=e.date.replace(/-/g,''),f=t=>d8+'T'+t.replace(':','')+'00';
+  const dd=par(e.date);
+  return Object.assign({},e,{cat:cat.id,color:cat.c,isReg,seats,taken,left,canReg,closed,regInfo:parts.join(' · '),
+    regHref:isHttp(e.link)?e.link:(e.email?'mailto:'+e.email:''),hasLink,poster,
+    startT:t12(e.start),endT:t12(e.end),time:t12(e.start)+' to '+t12(e.end),dateLong:longD(e.date),dateShort:shortD(e.date),day:dd.getDate(),mon:MON[dd.getMonth()].slice(0,3),
+    gcal:'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+enc(e.title)+'&dates='+f(e.start)+'/'+f(e.end)+'&details='+enc((e.short||'')+'\nOrganiser: '+e.org)+'&location='+enc(e.venue+', IISc Bengaluru')+'&ctz=Asia%2FKolkata'});
+}
+function filtered(all){
+  const q=S.q.trim().toLowerCase();
+  return all.filter(v=>{
+    if(q&&!(v.title+' '+v.org+' '+v.venue).toLowerCase().includes(q))return false;
+    if(S.cat!=='all'&&v.cat!==S.cat)return false;
+    if(S.org!=='all'&&v.org!==S.org)return false;
+    if(S.from&&v.date<S.from)return false;
+    if(S.to&&v.date>S.to)return false;
+    if(S.acc==='free'&&v.isReg)return false;
+    if(S.acc==='reg'&&!v.isReg)return false;
+    return true;});
+}
+
+/* ---------- small render pieces ---------- */
+const dot=c=>`<i class="dot" style="background:${esc(c)}"></i>`;
+const tags=(v,sampleLabel='Sample')=>`<div class="row" style="gap:6px"><span class="tag">${dot(v.color)}${esc(v.cat)}</span>${v.sample?`<span class="tag sample">${sampleLabel}</span>`:''}<span class="tag ${v.isReg?'regt':'free'}">${v.isReg?'Registration required':'Free / open to all'}</span></div>`;
+function actions(v,sm=true,withView=true,wrap=true){
+  const s=sm?' sm':'';
+  let h=withView?`<button class="btn ghost${s}" data-act="open" data-id="${esc(v.id)}">View Details</button>`:'';
+  if(v.isReg){
+    if(v.canReg)h+=v.regHref&&!v.sample?`<a class="btn gold${s}" href="${esc(v.regHref)}" target="_blank" rel="noopener">Register</a>`:`<button class="btn gold${s}" data-act="noreg" data-sample="${v.sample?1:0}">Register</button>`;
+    else h+=`<span class="btn dis${s}">${esc(v.closed)}</span>`;}
+  return wrap?`<div class="row" style="gap:8px">${h}</div>`:h;
+}
+const icon={sun:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  prev:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  next:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>'};
+
+/* ---------- pages ---------- */
+function pageCalendar(all,flt,T){
+  const by={};flt.forEach(v=>{(by[v.date]=by[v.date]||[]).push(v);});
+  const cur=S.cur,cd=par(cur),wkStart=addD(cur,-cd.getDay());
+  let title=S.view==='week'?shortD(wkStart)+' to '+shortD(addD(wkStart,6))+' '+par(addD(wkStart,6)).getFullYear():S.view==='day'?longD(cur):MON[cd.getMonth()]+' '+cd.getFullYear();
+  const monthEv=all.filter(v=>v.date.slice(0,7)===cur.slice(0,7));
+  const orgNames=[...new Set(all.map(v=>v.org))].sort();
+  const nfil=[S.cat!=='all',S.org!=='all',!!S.from,!!S.to,S.acc!=='all'].filter(Boolean).length;
+  const opt=(v,l,sel)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`;
+  const a=S.anim?' anim':'';
+  let grid='';
+  if(S.view==='month'){
+    const first=new Date(cd.getFullYear(),cd.getMonth(),1),gStart=addD(iso(first),-first.getDay());
+    let cells='';for(let i=0;i<42;i++){const d=addD(gStart,i),evs=by[d]||[],dd=par(d);
+      cells+=`<button class="cell${dd.getMonth()!==cd.getMonth()?' oth':''}${d===T?' today':''}${d===S.panel?' sel':''}" data-act="day" data-d="${d}" aria-label="${dd.getDate()} ${MON[dd.getMonth()]}, ${evs.length} events"><span class="num">${dd.getDate()}</span><span class="chips">${evs.slice(0,3).map(v=>`<span class="chip">${dot(v.color)}<span class="ct">${esc(v.title)}</span></span>`).join('')}</span>${evs.length>3?`<span class="more">+${evs.length-3} more</span>`:''}</button>`;}
+    grid=`<div class="gridv${a}"><div class="grid7" style="margin-bottom:4px">${DOWS.map(d=>`<div class="dow">${d}</div>`).join('')}</div><div class="grid7">${cells}</div></div>`;
+  }else if(S.view==='week'){
+    let cols='';for(let i=0;i<7;i++){const d=addD(wkStart,i);
+      cols+=`<div class="wcol"><button class="wh${d===T?' today':''}" data-act="day" data-d="${d}" aria-label="${esc(longD(d))}"><div class="dow" style="padding:0">${DOWS[i]}</div><div class="serif" style="font-size:22px">${par(d).getDate()}</div></button>${(by[d]||[]).map(v=>`<button class="wev" data-act="open" data-id="${esc(v.id)}"><span style="display:flex;align-items:center;gap:5px;font-weight:600">${dot(v.color)}${esc(v.startT)}</span><span style="display:block;margin-top:2px">${esc(v.title)}</span></button>`).join('')}</div>`;}
+    grid=`<div class="gridv grid7${a}">${cols}</div>`;
+  }
+  let range=[];
+  if(S.view==='month'||S.view==='list'){const n=new Date(cd.getFullYear(),cd.getMonth()+1,0).getDate();for(let i=1;i<=n;i++)range.push(iso(new Date(cd.getFullYear(),cd.getMonth(),i)));}
+  else if(S.view==='week'){for(let i=0;i<7;i++)range.push(addD(wkStart,i));}else range=[cur];
+  let agenda=range.map(d=>({d,ev:by[d]||[]}));if(S.view!=='day')agenda=agenda.filter(x=>x.ev.length);
+  const ag=agenda.map(x=>{const p=par(x.d);return `<div class="tt"><button class="tt-day" data-act="day" data-d="${x.d}" aria-label="${esc(longD(x.d))}"><span class="serif tt-n">${p.getDate()}</span><span class="mono tt-d">${DOWS[p.getDay()]} · ${MON[p.getMonth()].slice(0,3)}</span>${x.d===T?'<span class="tt-today">Today</span>':''}</button><div>${x.ev.length?'':'<p class="muted" style="margin:0 0 8px">No events on this day.</p>'}${x.ev.map(v=>`<article class="tt-row"><div class="mono" style="font-size:13px">${esc(v.startT)}<br><span class="muted">${esc(v.endT)}</span></div><div style="min-width:0;display:flex;flex-direction:column;gap:6px">${tags(v)}<h3 class="serif" style="margin:0;font-size:20px;line-height:1.2">${esc(v.title)}</h3><div class="muted" style="font-size:13.5px">${esc(v.org)} · ${esc(v.venue)}</div>${v.regInfo?`<div style="font-size:13px;font-weight:500">${esc(v.regInfo)}</div>`:''}${actions(v)}</div></article>`).join('')}</div></div>`;}).join('');
+  const upcoming=flt.filter(v=>v.date>=T).slice(0,6);
+  return `<section class="page">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px;margin:0 4px 24px"><h1 class="serif" style="margin:0;font-size:clamp(26px,4vw,40px)">${MON[cd.getMonth()]} ${cd.getFullYear()}: ${monthEv.length} event${monthEv.length===1?'':'s'} on campus, ${monthEv.filter(v=>v.isReg).length} need registration</h1><span class="muted mono" style="font-size:13px">${flt.length} of ${all.length} events shown</span></div>
+<div class="glass" style="padding:20px 24px;margin-bottom:28px">
+<button class="btn ghost sm fbt" data-act="fopen">Filters ${nfil?'('+nfil+')':''}</button>
+<div class="fbody ${S.fopen?'open':'closed'}" style="flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:2px">
+<label class="lbl" style="flex:1 1 150px">Category<select class="fld" data-f="cat">${opt('all','All categories',S.cat)}${CATS.map(c=>opt(c.id,c.id,S.cat)).join('')}</select></label>
+<label class="lbl" style="flex:1 1 190px">Organiser / department<select class="fld" data-f="org">${opt('all','All organisers',S.org)}${orgNames.map(o=>opt(o,o,S.org)).join('')}</select></label>
+<label class="lbl" style="flex:1 1 140px">From<input class="fld" type="date" data-f="from" value="${esc(S.from)}"></label>
+<label class="lbl" style="flex:1 1 140px">To<input class="fld" type="date" data-f="to" value="${esc(S.to)}"></label>
+<label class="lbl" style="flex:1 1 170px">Entry<select class="fld" data-f="acc">${opt('all','All events',S.acc)}${opt('free','Free / open to all',S.acc)}${opt('reg','Registration required',S.acc)}</select></label>
+<button class="btn ghost" data-act="clear">Clear filters</button></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+<section class="glass" style="flex:999 1 580px;min-width:0;padding:28px" aria-label="Calendar">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px">
+<button class="btn pri" data-act="today">Today</button>
+<button class="btn ghost ibtn" data-act="nav" data-dir="-1" aria-label="Previous">${icon.prev}</button>
+<button class="btn ghost ibtn" data-act="nav" data-dir="1" aria-label="Next">${icon.next}</button>
+<h2 class="serif" style="margin:0 0 0 6px;font-size:clamp(20px,3vw,26px);flex:1 1 180px">${esc(title)}</h2>
+<div class="seg" role="group" aria-label="View">${[['list','List'],['month','Month'],['week','Week'],['day','Day']].map(x=>`<button class="${S.view===x[0]?'on':''}" aria-pressed="${S.view===x[0]}" data-act="view" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+${grid}
+<div class="agm${S.view==='day'||S.view==='list'?' always':''}${a}" aria-label="Timetable">${ag}${S.view!=='day'&&!agenda.length?'<p class="muted" style="text-align:center;padding:24px">No events match here. Try another period or clear the filters.</p>':''}</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)" aria-label="Category colours">${CATS.map(c=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px">${dot(c.c)}${esc(c.id)}</span>`).join('')}</div>
+</section>
+<aside class="glass upc" style="flex:1 1 300px;min-width:0;padding:24px" aria-label="Upcoming events">
+<h2 class="serif" style="margin:0 0 16px;font-size:22px">Upcoming events</h2>
+<div style="display:flex;flex-direction:column;gap:16px">${upcoming.map(v=>`<article class="card" style="padding:16px;display:flex;gap:14px"><div style="flex:0 0 52px;text-align:center;border-radius:12px;padding:4px 0;background:var(--gl);border:1px solid var(--ln)"><div class="serif" style="font-size:20px;line-height:1.1">${v.day}</div><div style="font-size:11px;font-weight:600;color:var(--bt);text-transform:uppercase">${v.mon}</div></div><div style="min-width:0;display:flex;flex-direction:column;gap:5px;flex:1"><div style="font-weight:600;line-height:1.3">${esc(v.title)}</div><div class="muted" style="font-size:12.5px">${dot(v.color)} ${esc(v.startT)} · ${esc(v.venue)}</div>${actions(v)}</div></article>`).join('')}</div>
+${upcoming.length?'':'<p class="muted">No upcoming events match your filters.</p>'}
+</aside></div></section>`;
+}
+
+function pageDetail(V){
+  const v=V.get(S.detail);
+  if(!v)return `<section class="page" style="max-width:980px;margin:0 auto"><a class="btn ghost" href="#calendar">← Back to calendar</a><p>This event could not be found. It may have been deleted.</p></section>`;
+  const pct=v.seats?Math.min(100,Math.round(v.taken/v.seats*100)):0;
+  const contact=[v.contact,v.email,v.phone].filter(Boolean).join(' · ')||'Not provided';
+  return `<section class="page" style="max-width:980px;margin:0 auto">
+<button class="btn ghost" data-act="back" style="margin-bottom:12px">← Back</button>
+<article class="glass" style="padding:0;overflow:hidden">
+${v.poster?`<img src="${esc(v.poster)}" alt="Poster for ${esc(v.title)}" style="display:block;width:100%;max-height:560px;object-fit:contain;background:var(--in)">`:`<div style="background:${esc(v.color)};padding:18px 24px;display:flex;align-items:baseline;gap:16px;color:#fff"><span class="serif" style="font-size:56px;line-height:1">${v.day}</span><span class="mono" style="font-size:14px">${v.mon} · ${esc(v.startT)} · No poster uploaded</span></div>`}
+<div style="padding:22px;display:flex;flex-direction:column;gap:16px">
+${tags(v,'Sample event · not real')}
+<h1 class="serif" style="margin:0;font-size:clamp(26px,4vw,36px)">${esc(v.title)}</h1>
+<div class="muted">Organised by <strong style="color:var(--tx)">${esc(v.org)}</strong></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px">
+<div class="card" style="padding:12px"><div class="muted" style="font-size:12px;font-weight:600">DATE</div>${esc(v.dateLong)}</div>
+<div class="card" style="padding:12px"><div class="muted" style="font-size:12px;font-weight:600">TIME</div>${esc(v.time)}</div>
+<div class="card" style="padding:12px"><div class="muted" style="font-size:12px;font-weight:600">VENUE</div>${esc(v.venue)}</div>
+${v.isReg?`<div class="card" style="padding:12px"><div class="muted" style="font-size:12px;font-weight:600">REGISTRATION</div>${esc(v.regInfo)}</div>`:''}</div>
+${v.isReg&&v.seats?`<div style="height:8px;border-radius:99px;background:var(--ln);overflow:hidden" role="img" aria-label="${pct}% of seats taken"><div style="width:${pct}%;height:100%;background:var(--gold)"></div></div>`:''}
+${v.short?`<p style="margin:0;font-weight:500">${esc(v.short)}</p>`:''}
+${v.full?`<p style="margin:0;white-space:pre-line">${esc(v.full)}</p>`:''}
+<div class="muted" style="font-size:14px"><strong style="color:var(--tx)">Contact:</strong> ${esc(contact)}</div>
+<div class="row">${actions(v,false,false,false)}<a class="btn ghost" href="${esc(v.gcal)}" target="_blank" rel="noopener">Add to Google Calendar</a>
+${canEdit(v)?`<button class="btn ghost" data-act="edit" data-id="${esc(v.id)}">Edit this event</button>`:''}</div>
+</div></article></section>`;
+}
+
+function pageClubs(all,T){
+  const grp={};all.forEach(v=>{(grp[v.org]=grp[v.org]||[]).push(v);});
+  const names=Object.keys(grp).sort();
+  return `<section class="page"><h1 class="serif" style="margin:6px 4px 4px;font-size:clamp(26px,4vw,38px)">Organisers &amp; clubs</h1>
+<p class="muted" style="margin:0 4px 14px">Listed from the events in the calendar.</p>
+${names.length?'':'<p class="muted">No organisers yet.</p>'}
+<div style="display:flex;flex-direction:column">${names.map(n=>{const l=grp[n],up=l.filter(v=>v.date>=T),items=(up.length?up.slice(0,3):l.slice(-2));
+return `<article class="tt" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px 24px"><div><div class="row" style="gap:8px;align-items:center"><h2 class="serif" style="margin:0;font-size:22px">${esc(n)}</h2>${l.every(v=>v.sample)?'<span class="tag sample">Sample</span>':''}</div>
+<div class="muted mono" style="font-size:12.5px">${l.length} event${l.length===1?'':'s'}${up.length?'':' (none upcoming)'}</div>
+<button class="btn ghost sm" data-act="showorg" data-org="${esc(n)}" style="margin-top:8px">Show in calendar</button></div>
+<div style="display:flex;flex-direction:column">${items.map(v=>`<button class="nb" style="text-align:left;min-height:40px;border-bottom:1px solid var(--ln);border-radius:0" data-act="open" data-id="${esc(v.id)}"><span class="mono" style="font-size:13px">${esc(v.dateShort)}</span>&nbsp;· ${esc(v.title)}</button>`).join('')}</div></article>`;}).join('')}</div></section>`;
+}
+
+function pageAbout(){
+  return `<section class="page glass" style="max-width:860px;margin:0 auto;padding:28px">
+<h1 class="serif" style="margin:0 0 10px;font-size:clamp(26px,4vw,38px)">About this site</h1>
+<p>This calendar brings together events happening on the IISc Bangalore campus: talks, workshops, fests, sports, cultural programmes and academic dates, so you can find them in one place.</p>
+<p>Club and department admins add and update their own events. Registration for an event is handled by its organiser, not by this site.</p>
+<p>This is a student-run site${SET.maintainer?', maintained by '+esc(SET.maintainer):''}. It is not an official IISc website.${SET.contactEmail?' To list your club or report a mistake, email <strong>'+esc(SET.contactEmail)+'</strong>.':''}</p>
+${showingFirebaseSamples()||S.events.some(e=>e.sample)?'<p class="muted">Events tagged SAMPLE are invented to show how the calendar looks and are not real IISc events.</p>':''}
+</section>`;
+}
+
+function pageAdmin(all){
+  const head=`<h1 class="serif" style="margin:6px 4px 12px;font-size:clamp(26px,4vw,38px)">Admin</h1>`;
+  const demoNote=S.mode==='demo'?`<div class="note" style="margin-bottom:16px"><strong>Demo mode.</strong> Firebase isn't connected yet, so anything you add here is saved only in this browser and nobody else sees it. Follow the setup guide to connect Firebase; then admins sign in with Google.</div>`:'';
+  if(S.fbError)return `<section class="page">${head}<p class="err">${esc(S.fbError)}</p></section>`;
+  if(!S.authReady)return `<section class="page">${head}<p class="muted">Checking sign-in…</p></section>`;
+  if(!S.user)return `<section class="page">${head}${demoNote}<div class="glass" style="max-width:460px;margin:20px auto;padding:24px;display:flex;flex-direction:column;gap:12px">
+<h2 class="serif" style="margin:0;font-size:22px">Sign in to manage events</h2>
+<p class="muted small" style="margin:0">Only people the site owner has added as admins can add or edit events.</p>
+<button class="btn pri" data-act="signin">${S.mode==='demo'?'Enter demo admin (this browser only)':'Sign in with Google'}</button>
+${S.admErr?`<p class="err small" style="margin:0">${esc(S.admErr)}</p>`:''}</div></section>`;
+  const who=`<span class="role">${S.user.photo?`<img class="avatar" src="${esc(S.user.photo)}" alt="" referrerpolicy="no-referrer">`:''}${esc(S.user.email)}</span>`;
+  if(!S.role)return `<section class="page">${head}<div class="glass" style="max-width:520px;margin:20px auto;padding:24px;display:flex;flex-direction:column;gap:12px">
+<h2 class="serif" style="margin:0;font-size:22px">You're not an admin yet</h2>${who}
+<p style="margin:0">Ask the site owner to add <strong>${esc(S.user.email)}</strong> as an admin, then reload this page.</p>
+${S.admErr?`<p class="err small" style="margin:0">${esc(S.admErr)}</p>`:''}
+<button class="btn ghost" data-act="signout">Sign out</button></div></section>`;
+  const isSuper=S.role==='super';
+  const mine=all.filter(v=>!v.sample||S.mode==='demo').filter(v=>isSuper||v.createdBy===S.user.uid);
+  const f=S.form,orgNames=[...new Set(all.map(v=>v.org))].sort();
+  const val=k=>esc(f[k]);
+  const opt=(v,l,sel)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`;
+  const list=mine.map(v=>`<div class="card adm-row"><div style="flex:1 1 180px;min-width:0"><div style="font-weight:600">${esc(v.title)}</div><div class="muted" style="font-size:12.5px">${esc(v.dateShort)} · ${esc(v.org)}${v.sample?' · Sample':''}${isSuper&&v.createdByEmail?' · by '+esc(v.createdByEmail):''}</div></div>
+<button class="btn ghost sm" data-act="edit" data-id="${esc(v.id)}">Edit</button>
+${S.confirmDel===v.id?`<button class="btn danger sm" data-act="dodel" data-id="${esc(v.id)}">Confirm delete</button><button class="btn ghost sm" data-act="canceldel">Cancel</button>`:`<button class="btn ghost sm" data-act="askdel" data-id="${esc(v.id)}">Delete</button>`}</div>`).join('');
+  const hasSamples=S.mode==='demo'&&S.events.some(e=>e.sample);
+  const adminsCard=isSuper?`<div class="glass" style="padding:18px;margin-top:18px;display:flex;flex-direction:column;gap:12px">
+<h2 class="serif" style="margin:0;font-size:20px">Admins</h2>
+<p class="muted small" style="margin:0"><strong>Club admin:</strong> can add events and edit or delete only the events they created. <strong>Super admin:</strong> can edit any event and manage this list. People sign in with the Google account for the email you add here.</p>
+<form id="adminForm" class="row" style="align-items:flex-end">
+<label class="lbl" style="flex:2 1 220px">Google account email<input class="fld" name="email" type="email" required placeholder="name@gmail.com"></label>
+<label class="lbl" style="flex:1 1 150px">Role<select class="fld" name="role"><option value="club">Club admin</option><option value="super">Super admin</option></select></label>
+<label class="lbl" style="flex:2 1 200px">Club or department (optional)<input class="fld" name="org" list="orgs" placeholder="e.g. Robotics Club"></label>
+<button class="btn pri" type="submit">Add admin</button></form>
+<div style="display:flex;flex-direction:column;gap:8px">${S.admins.length?S.admins.slice().sort((a,b)=>a.email.localeCompare(b.email)).map(a=>`<div class="card adm-row"><div style="flex:1 1 200px;min-width:0"><div style="font-weight:600;overflow-wrap:anywhere">${esc(a.email)}</div><div class="muted" style="font-size:12.5px">${a.role==='super'?'Super admin':'Club admin'}${a.org?' · '+esc(a.org):''}</div></div>${a.email===S.user.email?'<span class="muted small">You</span>':`<button class="btn ghost sm" data-act="rmadmin" data-email="${esc(a.email)}">Remove</button>`}</div>`).join(''):'<p class="muted small" style="margin:0">No admins added yet.</p>'}</div></div>`:'';
+  return `<section class="page">${head}${demoNote}
+<div class="row" style="gap:8px;margin-bottom:12px;align-items:center">${who}<span class="role">${isSuper?'Super admin':'Club admin'}${S.adminOrg?' · '+esc(S.adminOrg):''}</span>
+<button class="btn pri" data-act="new">New event</button>
+${hasSamples?`<button class="btn ghost" data-act="samples">${S.confirmSamples?'Click again to delete all sample events':'Remove all sample events'}</button>`:''}
+<button class="btn ghost" data-act="signout">Sign out</button></div>
+${showingFirebaseSamples()?'<p class="note">The calendar is showing built-in SAMPLE events because no real events exist yet. They disappear automatically as soon as you add the first real event.</p>':''}
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">
+<div class="glass" style="flex:1 1 360px;padding:16px;min-width:0"><h2 class="serif" style="margin:0 0 10px;font-size:20px">${isSuper?'All events':'Your events'} (${mine.length})</h2>
+<div style="max-height:760px;overflow:auto;display:flex;flex-direction:column;gap:8px">${list||'<p class="muted small">No events yet. Add one with the form.</p>'}</div></div>
+<form id="evForm" class="glass" style="flex:1.4 1 420px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:12px" novalidate>
+<h2 class="serif" style="margin:0;font-size:20px">${S.editId?'Edit event':'Add an event'}</h2>
+<label class="lbl">Title *<input class="fld" name="title" value="${val('title')}" maxlength="200"></label>
+<div class="row"><label class="lbl" style="flex:1 1 170px">Category<select class="fld" name="cat">${CATS.map(c=>opt(c.id,c.id,f.cat)).join('')}</select></label>
+<label class="lbl" style="flex:1 1 220px">Organiser (club or department) *<input class="fld" name="org" list="orgs" value="${val('org')}" maxlength="120"></label></div>
+<datalist id="orgs">${orgNames.map(o=>`<option value="${esc(o)}"></option>`).join('')}</datalist>
+<div class="row"><label class="lbl" style="flex:1 1 150px">Date *<input class="fld" type="date" name="date" value="${val('date')}"></label>
+<label class="lbl" style="flex:1 1 120px">Start *<input class="fld" type="time" name="start" value="${val('start')}"></label>
+<label class="lbl" style="flex:1 1 120px">End *<input class="fld" type="time" name="end" value="${val('end')}"></label></div>
+<label class="lbl">Venue on campus *<input class="fld" name="venue" value="${val('venue')}" maxlength="160"></label>
+<label class="lbl">Short description<input class="fld" name="short" value="${val('short')}" maxlength="240"></label>
+<label class="lbl">Full description<textarea class="fld" name="full" maxlength="5000">${val('full')}</textarea></label>
+<div class="row" style="align-items:flex-end">
+<label class="lbl" style="flex:1 1 220px">Poster image: upload<input class="fld" type="file" accept="image/*" id="posterFile" style="padding-top:9px"></label>
+<label class="lbl" style="flex:1 1 220px">or poster image link<input class="fld" name="posterUrl" value="${val('posterUrl')}" placeholder="https://"></label></div>
+<div id="posterPrev">${posterPreview()}</div>
+<label class="lbl" style="max-width:320px">Entry<select class="fld" name="access">${opt('free','Free / open to all',f.access)}${opt('reg','Registration required',f.access)}</select></label>
+<div id="regBox" class="row"${f.access==='reg'?'':' hidden'}>
+<label class="lbl" style="flex:2 1 240px">Registration link<input class="fld" name="link" value="${val('link')}" placeholder="https://forms.gle/…"></label>
+<label class="lbl" style="flex:1 1 110px">Seat limit<input class="fld" type="number" min="0" name="seats" value="${val('seats')}"></label>
+<label class="lbl" style="flex:1 1 110px">Seats taken<input class="fld" type="number" min="0" name="taken" value="${val('taken')}"></label>
+<label class="lbl" style="flex:1 1 150px">Registration deadline<input class="fld" type="date" name="deadline" value="${val('deadline')}"></label></div>
+<div class="row"><label class="lbl" style="flex:1 1 150px">Contact name<input class="fld" name="contact" value="${val('contact')}"></label>
+<label class="lbl" style="flex:1 1 170px">Contact email<input class="fld" type="email" name="email" value="${val('email')}"></label>
+<label class="lbl" style="flex:1 1 130px">Contact phone<input class="fld" name="phone" value="${val('phone')}"></label></div>
+${S.formErr?`<div class="err" role="alert">${esc(S.formErr)}</div>`:''}
+${S.savedMsg?`<div class="okm" role="status">${esc(S.savedMsg)} <button class="btn ghost sm" type="button" data-act="viewsaved">View on calendar</button></div>`:''}
+<div class="row"><button class="btn pri" type="submit"${S.busy?' disabled':''}>${S.busy?'Saving…':S.editId?'Save changes':'Add event'}</button><button class="btn ghost" type="button" data-act="new">Clear form</button></div>
+</form></div>${adminsCard}</section>`;
+}
+function posterPreview(){const p=S.form.posterData;return p?`<div class="row" style="align-items:center"><img src="${esc(p)}" alt="Uploaded poster preview" style="max-height:120px;border-radius:10px;border:1px solid var(--ln)"><button class="btn ghost sm" type="button" data-act="clearposter">Remove uploaded poster</button></div>`:'';}
+
+function panelHtml(flt){
+  if(!S.panel)return '';
+  const evs=flt.filter(v=>v.date===S.panel);
+  return `<button class="scrim" data-act="closepanel" aria-label="Close panel"></button>
+<aside class="glass panel" role="dialog" aria-modal="true" aria-label="Events on ${esc(longD(S.panel))}">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><div><h2 class="serif" style="margin:0;font-size:22px">${esc(longD(S.panel))}</h2><div class="muted" style="font-size:13px">${evs.length} event${evs.length===1?'':'s'}</div></div>
+<button class="btn ghost ibtn" data-act="closepanel" aria-label="Close">${icon.x}</button></div>
+<div style="display:flex;flex-direction:column;gap:10px">${evs.map(v=>`<article class="card" style="padding:14px;display:flex;flex-direction:column;gap:7px">${tags(v)}<h3 class="serif" style="margin:0;font-size:18px">${esc(v.title)}</h3><div style="font-size:13.5px;font-weight:500">${esc(v.time)}</div><div class="muted" style="font-size:13.5px">${esc(v.org)} · ${esc(v.venue)}</div>${v.regInfo?`<div style="font-size:13px;font-weight:500">${esc(v.regInfo)}</div>`:''}${actions(v)}</article>`).join('')}</div>
+${evs.length?'':'<p class="muted">No events on this day (with the current filters).</p>'}</aside>`;
+}
+
+/* ---------- main render ---------- */
+function render(){
+  const T=iso(new Date());
+  const all=realEvents().map(e=>vm(e,T)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  const V=new Map(all.map(v=>[v.id,v]));
+  const flt=filtered(all);
+  const dark=document.documentElement.classList.contains('dark');
+  const tb=$('#themeBtn');tb.innerHTML=dark?icon.sun:icon.moon;tb.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');tb.title=tb.getAttribute('aria-label');
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===S.page||(S.page==='detail'&&a.dataset.p==='calendar')));
+  const anySamples=all.some(v=>v.sample);
+  $('#banner').innerHTML=(anySamples?`<div class="note" style="margin-top:20px"><strong>Sample data.</strong> Events tagged SAMPLE are invented to show how the calendar looks. They are not real IISc events.</div>`:'')+(S.loadNote?`<div class="note" style="margin-top:12px">${esc(S.loadNote)}</div>`:'');
+  const m=$('#main');
+  if(!S.loaded&&S.page!=='about')m.innerHTML='<p class="muted">Loading events…</p>';
+  else m.innerHTML=S.page==='detail'?pageDetail(V):S.page==='clubs'?pageClubs(all,T):S.page==='about'?pageAbout():S.page==='admin'?pageAdmin(all):pageCalendar(all,flt,T);
+  $('#overlay').innerHTML=S.page==='calendar'?panelHtml(flt):'';
+  S.anim=false;
+  $('#foot').innerHTML=`<div style="font-size:14px"><strong>IISc Events</strong> · student-run, not an official IISc website${SET.maintainer?'<br>Maintained by '+esc(SET.maintainer):''}${SET.contactEmail?'<br>Contact: '+esc(SET.contactEmail):''}</div><div style="font-size:14px">Indian Institute of Science, C V Raman Avenue, Bengaluru 560012</div>`;
+}
+
+/* ---------- routing ---------- */
+function route(){
+  const h=location.hash.replace('#','');
+  if(h.startsWith('event-')){S.page='detail';S.detail=h.slice(6);}
+  else{S.page=['calendar','clubs','about','admin'].includes(h)?h:'calendar';S.detail=null;}
+  S.panel=null;render();window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+const go=h=>{if(location.hash!=='#'+h)location.hash=h;else route();};
+
+/* ---------- toast ---------- */
+let tt;function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4200);}
+
+/* ---------- events ---------- */
+function syncForm(){const fm=$('#evForm');if(!fm)return;const fd=new FormData(fm);FIELDS.forEach(k=>{if(k!=='posterData'&&fd.has(k))S.form[k]=String(fd.get(k));});}
+function friendly(e){const c=e&&e.code||'';if(c.includes('permission'))return 'Permission denied: you can only change events you created (or you are no longer an admin).';if(c.includes('popup-closed'))return 'Sign-in was cancelled.';if(c.includes('unauthorized-domain'))return 'This website address is not authorised in Firebase yet (Authentication → Settings → Authorised domains).';return (e&&e.message)||'Something went wrong.';}
+
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id;
+  switch(a){
+    case 'open':if(location.hash.startsWith('#event-')===false)S.prevHash=location.hash||'#calendar';go('event-'+id);break;
+    case 'back':location.hash=S.prevHash||'#calendar';break;
+    case 'day':S.panel=b.dataset.d;S.cur=b.dataset.d;render();setTimeout(()=>{const c=document.querySelector('.panel button[data-act=closepanel].ibtn');c&&c.focus();},50);break;
+    case 'closepanel':S.panel=null;render();break;
+    case 'today':S.cur=iso(new Date());S.anim=true;render();break;
+    case 'nav':{const dir=+b.dataset.dir;if(S.view==='week'||S.view==='day')S.cur=addD(S.cur,(S.view==='week'?7:1)*dir);else{const d=par(S.cur);d.setDate(1);d.setMonth(d.getMonth()+dir);S.cur=iso(d);}S.anim=true;render();break;}
+    case 'view':S.view=b.dataset.v;S.anim=true;render();break;
+    case 'fopen':S.fopen=!S.fopen;render();break;
+    case 'clear':Object.assign(S,{cat:'all',org:'all',from:'',to:'',acc:'all',q:''});$('#q').value='';render();break;
+    case 'showorg':Object.assign(S,{org:b.dataset.org,fopen:true,view:'list'});go('calendar');break;
+    case 'noreg':toast(b.dataset.sample==='1'?'This is a sample event, so there is no real registration link.':'The organiser has not added a registration link yet. Use the contact details on the event page.');break;
+    case 'signin':S.admErr='';try{await api.signIn();}catch(e){S.admErr=friendly(e);render();}break;
+    case 'signout':await api.signOut();S.form=blank();S.editId=null;S.savedMsg='';S.formErr='';render();break;
+    case 'new':S.form=blank();S.editId=null;S.formErr='';S.savedMsg='';if(S.adminOrg)S.form.org=S.adminOrg;render();break;
+    case 'edit':{const e=S.events.find(x=>x.id===id);if(!e||!canEdit(e)){toast('You can only edit events you created.');break;}S.form=Object.assign(blank(),e);S.editId=id;S.formErr='';S.savedMsg='';if(S.page!=='admin')go('admin');else render();setTimeout(()=>{const f=$('#evForm');f&&f.scrollIntoView({behavior:'smooth',block:'start'});},60);break;}
+    case 'askdel':S.confirmDel=id;syncForm();render();break;
+    case 'canceldel':S.confirmDel=null;syncForm();render();break;
+    case 'dodel':try{syncForm();await api.remove(id);S.confirmDel=null;if(S.editId===id){S.form=blank();S.editId=null;}toast('Event deleted.');}catch(e){toast(friendly(e));}render();break;
+    case 'samples':if(S.confirmSamples){await api.removeSamples();S.confirmSamples=false;toast('Sample events removed.');}else S.confirmSamples=true;syncForm();render();break;
+    case 'clearposter':S.form.posterData='';$('#posterPrev').innerHTML='';break;
+    case 'viewsaved':Object.assign(S,{cur:S.savedDate,view:'month',cat:'all',org:'all',from:'',to:'',acc:'all',q:''});$('#q').value='';go('calendar');setTimeout(()=>{S.panel=S.savedDate;render();},30);break;
+    case 'rmadmin':try{await api.removeAdmin(b.dataset.email);toast('Admin removed.');}catch(e){toast(friendly(e));}syncForm();render();break;
+  }
+});
+
+$('#themeBtn').addEventListener('click',()=>{const d=!document.documentElement.classList.contains('dark');document.documentElement.classList.toggle('dark',d);LS.set('iisc_theme',d?'dark':'light');render();});
+document.addEventListener('input',e=>{const t=e.target;if(t.form&&t.form.id==='evForm'&&t.name&&FIELDS.includes(t.name))S.form[t.name]=t.value;});
+$('#q').addEventListener('input',e=>{S.q=e.target.value;if(S.page!=='calendar'){location.hash='calendar';return;}render();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.panel){S.panel=null;render();}});
+
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.f){S[t.dataset.f]=t.value;render();return;}
+  if(t.name==='access'&&t.form&&t.form.id==='evForm'){$('#regBox').hidden=t.value!=='reg';}
+  if(t.id==='posterFile'){const file=t.files&&t.files[0];if(!file)return;
+    if(!/^image\//.test(file.type)){toast('Please choose an image file.');return;}
+    const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,900/img.width);const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);let q=.8,data=c.toDataURL('image/jpeg',q);while(data.length>600000&&q>.4){q-=.1;data=c.toDataURL('image/jpeg',q);}
+      if(data.length>700000){toast('That image is too large even after compressing. Try a smaller one.');return;}
+      S.form.posterData=data;$('#posterPrev').innerHTML=posterPreview();};img.onerror=()=>toast('Could not read that image.');img.src=r.result;};r.readAsDataURL(file);}
+});
+
+document.addEventListener('submit',async e=>{
+  const fm=e.target;
+  if(fm.id==='adminForm'){e.preventDefault();const fd=new FormData(fm);const email=String(fd.get('email')||'').trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Enter a valid email address.');return;}
+    try{syncForm();await api.addAdmin({email,role:fd.get('role')==='super'?'super':'club',org:String(fd.get('org')||'').trim()});toast(email+' can now sign in as an admin.');render();}catch(err){toast(friendly(err));}
+    return;}
+  if(fm.id!=='evForm')return;
+  e.preventDefault();syncForm();
+  const x=S.form,miss=[];
+  ['title','org','venue'].forEach(k=>x[k]=x[k].trim());
+  if(!x.title)miss.push('title');if(!x.org)miss.push('organiser');if(!x.date)miss.push('date');if(!x.start)miss.push('start time');if(!x.end)miss.push('end time');if(!x.venue)miss.push('venue');
+  let err=miss.length?'Please fill in: '+miss.join(', ')+'.':'';
+  if(!err&&x.end<=x.start)err='End time must be after the start time.';
+  if(!err&&x.posterUrl&&!isHttp(x.posterUrl))err='The poster link must start with https://';
+  if(!err&&x.access==='reg'&&x.link&&!isHttp(x.link))err='The registration link must start with https://';
+  if(!err&&x.access==='reg'&&x.seats&&x.taken&&+x.taken>+x.seats)err='Seats taken cannot be more than the seat limit.';
+  if(!err&&x.access==='reg'&&x.deadline&&x.deadline>x.date)err='The registration deadline should be on or before the event date.';
+  if(err){S.formErr=err;S.savedMsg='';render();return;}
+  const rec=Object.assign({},x,{id:S.editId||'',sample:false});
+  if(rec.access!=='reg')Object.assign(rec,{link:'',seats:'',taken:'',deadline:''});
+  if(S.editId){const old=S.events.find(e=>e.id===S.editId);if(old){rec.createdBy=old.createdBy;rec.createdByEmail=old.createdByEmail;}}
+  S.busy=true;render();
+  try{await api.save(rec,!S.editId);S.savedMsg=S.editId?'Event updated.':'Event added.';S.savedDate=rec.date;S.form=blank();if(S.adminOrg)S.form.org=S.adminOrg;S.editId=null;S.formErr='';}
+  catch(er){S.formErr=friendly(er);}
+  S.busy=false;render();
+});
+
+/* ---------- start ---------- */
+route();
+try{api=S.mode==='firebase'?await firebaseBackend():demoBackend();api.start();}
+catch(e){S.mode='demo';S.fbError='';S.loadNote='Could not connect to Firebase ('+(e.message||e)+'). Showing demo mode instead.';api=demoBackend();api.start();}
+</script>
+</body>
+</html>
